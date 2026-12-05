@@ -1507,6 +1507,11 @@ $('#revPrev').addEventListener('click', () => { revStop(); if (revPlaying) revSt
 $('#revNext').addEventListener('click', () => { revStep(1); });
 $('#revPlay').addEventListener('click', revTogglePlay);
 window.addEventListener('resize', revSync);
+const revBox = $('#reviews');
+if (revBox){
+  revBox.addEventListener('mouseenter', revStop);
+  revBox.addEventListener('mouseleave', () => { if (revPlaying) revStart(); });
+}
 
 /* ---------- 시작 ---------- */
 async function boot(){
@@ -1560,7 +1565,7 @@ async function boot(){
         .map(o => {
           const n = parseInt(String(val(o,['별점'])).replace(/[^0-9]/g,''), 10);
           return {
-            stars: isNaN(n) ? 5 : Math.max(0, Math.min(5, n)),
+            stars: isNaN(n) ? 0 : Math.max(0, Math.min(5, n)),
             name: val(o,['작성자','이름']),
             age: val(o,['연령대','나이']),
             sex: val(o,['성별']),
