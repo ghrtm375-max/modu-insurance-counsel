@@ -1631,6 +1631,17 @@ $('#qClear').addEventListener('click', () => { $('#q').value=''; state.q=''; $('
 $('#writeSubmit').addEventListener('click', submitWrite);
 $('#privCta').addEventListener('click', () => { closeModal(); setTimeout(() => { renderLead({}); openModal('m-lead'); }, 60); });
 renderWriteConsent();
+/* 동의 체크 시 빨간 오류 표시 즉시 해제 */
+['#leadBody', '#writeForm'].forEach(sel => {
+  const box = $(sel);
+  if (!box) return;
+  box.addEventListener('change', e => {
+    if (e.target && e.target.type === 'checkbox' && e.target.checked){
+      const c = e.target.closest('.consent');
+      if (c) c.classList.remove('bad');
+    }
+  });
+});
 $('#postCta').addEventListener('click', () => {
   const no = $('#postCta').dataset.ctaPost;
   const p = allPosts().find(x => String(x.no) === String(no)); if(!p) return;
