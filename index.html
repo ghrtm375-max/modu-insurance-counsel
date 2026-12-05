@@ -797,7 +797,7 @@ const CATS_W = CATS.slice(1);
 const nf = n => Number(n||0).toLocaleString('ko-KR');
 const catCls = c => { const i = CATS_W.indexOf(c); return i < 0 ? 'c6' : 'c'+i; };
 
-const KEYS = { mine:'modubo_board_posts_v2', leads:'modubo_board_leads_v2' };
+const KEYS = { mine:'modubo_board_posts_v3', leads:'modubo_board_leads_v2' };
 const store = {
   get(k, d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ console.warn('저장 실패', e); } }
@@ -1303,8 +1303,11 @@ async function submitWrite(){
     category: cat.value, title: post.title, memo: post.body, source:'board-write'
   });
 
-  state.mine.unshift(post);
-  store.set(KEYS.mine, state.mine);
+  /* DB(Apps Script)가 연결돼 있으면 시트에 저장되므로, 내 브라우저 목록에는 중복으로 넣지 않습니다. */
+  if (!endpointFor('상담글')){
+    state.mine.unshift(post);
+    store.set(KEYS.mine, state.mine);
+  }
 
   state.cat = '전체'; state.q = ''; state.page = 1;
   $('#q').value = ''; $('#qClear').classList.remove('show');
