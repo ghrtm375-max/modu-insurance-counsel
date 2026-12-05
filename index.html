@@ -326,12 +326,27 @@
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .switch{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--sub);cursor:pointer;user-select:none}
   .switch input{width:16px;height:16px;accent-color:var(--brand);cursor:pointer}
-  .consent{background:#F8FAFF;border:1px solid var(--line);border-radius:11px;padding:12px 13px}
+  .consent{background:#F8FAFF;border:1px solid var(--line);border-radius:11px;padding:12px 13px;transition:border-color .15s,background .15s}
   .consent .chk{display:flex;align-items:flex-start;gap:8px;font-size:12.3px;line-height:1.65;color:var(--sub);cursor:pointer}
   .consent .chk input{width:16px;height:16px;margin-top:2px;accent-color:var(--brand);flex:none;cursor:pointer}
   .consent .txt{font-size:11.3px;color:var(--muted);line-height:1.7;margin-top:7px;padding-left:24px}
   .consent.detail{background:#F9FAFC}
   .consent.detail .chk b{color:var(--ink)}
+  .consent.bad{border-color:var(--danger);background:#FFF8F8}
+  .consent.bad .err{display:block}
+  .consent .chead{display:flex;align-items:center;gap:5px;font-size:12.6px;font-weight:800;letter-spacing:-.01em;color:var(--ink);margin-bottom:8px}
+  .consent .chead .rdot{width:5px;height:5px;border-radius:50%;background:var(--danger);flex:none;margin-top:1px}
+  .consent .doc{max-height:158px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#fff;border:1px solid var(--line);border-radius:9px;padding:11px 12px;font-size:11.5px;line-height:1.75;color:var(--sub)}
+  .consent .doc:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+  .consent .doc p{margin:0}
+  .consent .doc ul{margin:7px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+  .consent .doc li{position:relative;padding-left:9px}
+  .consent .doc li:before{content:"-";position:absolute;left:0;top:0;color:var(--muted)}
+  .consent .doc b{color:#31404F;font-weight:700}
+  .consent .doc .notes{margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);font-size:11.2px;line-height:1.7;color:var(--muted)}
+  .consent .chk{margin-top:10px}
+  .consent .err{padding-left:24px}
+  .consent-group{display:grid;gap:15px}
   .selwrap{position:relative}
   .selwrap select{appearance:none;padding-right:36px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238592A6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
 
@@ -672,7 +687,7 @@
           <li><a href="#plans" id="footPlans" hidden>추천 설계안</a></li>
           <li><a href="#board">상담 게시판</a></li>
           <li><a href="#guide">이용 안내 · FAQ</a></li>
-          <li><a href="#" data-page="privacy">개인정보처리방침</a></li>
+          <li><a href="#" data-privacy>개인정보처리방침</a></li>
         </ul>
       </div>
     </div>
@@ -731,11 +746,7 @@
           <textarea id="wBody" placeholder="나이·성별, 현재 가입한 보험, 가족력, 궁금한 점을 적어 주시면 더 정확한 안내가 가능합니다.&#10;주민등록번호·계좌번호 등 민감한 정보는 적지 마세요." required></textarea>
           <div class="err">문의 내용을 10자 이상 입력해 주세요.</div>
         </div>
-        <div class="consent">
-          <label class="chk"><input type="checkbox" id="wAgree" /> <span>개인정보 수집·이용에 동의합니다. <b>(필수)</b></span></label>
-          <div class="txt">수집 항목: 닉네임, 연락처, 문의 내용 · 이용 목적: 보험 상담 및 설계안 안내 · 보유 기간: 상담 종료 후 3개월</div>
-          <div class="err" style="padding-left:24px">개인정보 수집·이용에 동의해 주세요.</div>
-        </div>
+        <div class="consent-group" id="writeConsent"></div>
       </form>
     </div>
     <div class="sheet-foot">
@@ -790,6 +801,24 @@
     <div class="sheet-foot">
       <button class="btn btn-ghost" data-close>닫기</button>
       <button class="btn btn-primary" id="planCta">상담 신청하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 개인정보처리방침 -->
+<div class="overlay" id="m-privacy" role="dialog" aria-modal="true" aria-labelledby="privTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div>
+        <h3 id="privTitle">개인정보처리방침</h3>
+        <div class="sub">수집·이용 동의 및 제3자 제공 동의 내용을 포함합니다.</div>
+      </div>
+      <button class="x" data-close aria-label="닫기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="sheet-body plan-art" id="privBody"></div>
+    <div class="sheet-foot">
+      <button class="btn btn-ghost" data-close>닫기</button>
+      <button class="btn btn-primary" id="privCta">무료 상담 신청</button>
     </div>
   </div>
 </div>
@@ -953,6 +982,8 @@ function applySettings(){
   const avg    = (s['평균답변_분'] || '').replace(/[^0-9]/g, '');
   const disc   = (s['푸터_안내'] || '').trim();
   window.SITE = { name, tel, hours, avg };
+  /* 동의 박스·방침의 운영자·고객센터 문구 최신화 (체크한 상태는 유지) */
+  if (!$('#writeConsent') || !$$('#writeConsent input[type=checkbox]').some(c => c.checked)) renderWriteConsent();
 
   $('#brandName').textContent = name;
   $('#footBrand').textContent = name;
@@ -1195,7 +1226,7 @@ function renderReviews(){
 
 /* ---------- 모달 ---------- */
 let lastFocus = null;
-const OPEN = { write:'m-write', post:'m-post', lead:'m-lead', plan:'m-plan' };
+const OPEN = { write:'m-write', post:'m-post', lead:'m-lead', plan:'m-plan', privacy:'m-privacy' };
 function openModal(id){
   lastFocus = document.activeElement;
   Object.values(OPEN).forEach(x => $('#'+x).classList.remove('open'));
@@ -1267,6 +1298,101 @@ function openNotice(i){
   openModal('m-plan');
 }
 
+/* ---------- 개인정보 수집·이용 / 제3자 제공 동의 ---------- */
+const OPERATOR = '프라임에셋 242본부 윤홍근';
+const DEFAULT_TEL = '010-9930-0028';
+function consentTel(){ return ((window.SITE && window.SITE.tel) || DEFAULT_TEL); }
+function refuseNote(tel){
+  return `<p class="notes">※ 본 동의를 거부하실 수 있으나, 거부하는 경우에는 보험상품 소개 및 가입상담 서비스 제공이 제한될 수 있습니다.<br>※ 동의하시더라도 고객센터(${esc(tel)})를 통해 동의를 철회하거나 가입권유 목적의 연락에 대한 중단을 요청하실 수 있습니다.</p>`;
+}
+function consentHTML(p){
+  const tel = consentTel();
+  return `
+      <div class="consent">
+        <div class="chead">개인정보 수집 및 이용 동의<span class="rdot"></span></div>
+        <div class="doc" tabindex="0" role="region" aria-label="개인정보 수집 및 이용 동의 전문">
+          <p>${esc(OPERATOR)}은 「개인정보 보호법」에 따라 귀하의 개인정보를 다음과 같이 수집·이용하고자 합니다.</p>
+          <ul>
+            <li><b>개인정보의 수집·이용 목적</b> : 보험상담 및 가입권유 서비스 제공</li>
+            <li><b>수집·이용하는 개인정보의 내용</b> : 이름, 연락처 (상담 글쓰기 시 작성 내용 포함)</li>
+            <li><b>개인정보 보유·이용 기간</b> : 수집일로부터 12개월(단, 이용 목적 달성 시 즉시 파기)</li>
+            <li><b>보험상담 및 가입권유 연락방법</b> : 전화, 문자메시지</li>
+          </ul>
+          ${refuseNote(tel)}
+        </div>
+        <label class="chk"><input type="checkbox" id="${p}Agree" /> <span>개인정보 수집 및 이용에 동의합니다. <b>(필수)</b></span></label>
+        <div class="err">개인정보 수집 및 이용에 동의해 주세요.</div>
+      </div>
+      <div class="consent">
+        <div class="chead">개인정보 제3자 제공 동의<span class="rdot"></span></div>
+        <div class="doc" tabindex="0" role="region" aria-label="개인정보 제3자 제공 동의 전문">
+          <p>${esc(OPERATOR)}은 「개인정보 보호법」에 따라 귀하의 개인정보를 다음과 같이 제3자에게 제공하고자 합니다.</p>
+          <ul>
+            <li><b>개인정보를 제공받는 자</b> : 프라임에셋 242본부 소속 설계사</li>
+            <li><b>개인정보의 수집·이용 목적</b> : 보험상담 및 가입권유 서비스</li>
+            <li><b>수집·이용하는 개인정보의 내용</b> : 이름, 연락처</li>
+            <li><b>제공받는 자의 개인정보 보유·이용 기간</b> : 제공일(수집일)로부터 12개월(단, 이용 목적 달성 시 즉시 파기)</li>
+            <li><b>보험상담 및 가입권유 연락방법</b> : 전화, 문자메시지</li>
+          </ul>
+          ${refuseNote(tel)}
+        </div>
+        <label class="chk"><input type="checkbox" id="${p}Agree3" /> <span>개인정보 제3자 제공에 대해 동의합니다. <b>(필수)</b></span></label>
+        <div class="err">개인정보 제3자 제공에 동의해 주세요.</div>
+      </div>`;
+}
+function renderWriteConsent(){
+  const box = $('#writeConsent');
+  if (!box) return;
+  box.innerHTML = consentHTML('w');
+}
+
+/* ---------- 개인정보처리방침 ---------- */
+function renderPrivacy(){
+  const tel = consentTel();
+  $('#privBody').innerHTML = `
+    <div class="hero-line">${esc(OPERATOR)}은 「개인정보 보호법」 제30조에 따라 이용자의 개인정보를 보호하고 관련 고충을 신속하게 처리할 수 있도록 다음과 같이 개인정보처리방침을 수립·공개합니다.</div>
+    <h4>1. 수집하는 개인정보 항목</h4>
+    <ul>
+      <li><b>무료 상담 신청</b> : 이름, 연락처, 관심 분야, 문의 내용(작성한 경우)</li>
+      <li><b>상담 글쓰기</b> : 닉네임(또는 익명), 연락처(비공개 접수), 제목, 문의 내용</li>
+    </ul>
+    <h4>2. 개인정보의 수집·이용 목적</h4>
+    <ul>
+      <li>보험상담 및 가입권유 서비스 제공</li>
+      <li>상담 신청 접수·확인, 게시판 답변 및 설계안 안내</li>
+    </ul>
+    <h4>3. 보유 및 이용 기간</h4>
+    <ul>
+      <li>수집일로부터 12개월 (단, 이용 목적 달성 시 즉시 파기)</li>
+      <li>관련 법령에서 보존 의무를 정한 경우에는 해당 기간까지 보관</li>
+    </ul>
+    <h4>4. 보험상담 및 가입권유 연락방법</h4>
+    <ul><li>전화, 문자메시지</li></ul>
+    <h4>5. 개인정보의 제3자 제공</h4>
+    <p>${esc(OPERATOR)}은 「개인정보 보호법」에 따라 귀하의 개인정보를 다음과 같이 제3자에게 제공합니다.</p>
+    <table>
+      <tr><th>제공받는 자</th><td>프라임에셋 242본부 소속 설계사</td></tr>
+      <tr><th>제공 목적</th><td>보험상담 및 가입권유 서비스</td></tr>
+      <tr><th>제공 항목</th><td>이름, 연락처</td></tr>
+      <tr><th>보유·이용 기간</th><td>제공일(수집일)로부터 12개월 (단, 이용 목적 달성 시 즉시 파기)</td></tr>
+    </table>
+    <h4>6. 동의 철회 및 연락 중단</h4>
+    <p>동의하시더라도 고객센터(<a href="tel:${esc(tel.replace(/[^0-9+]/g,''))}" style="color:var(--brand);font-weight:700">${esc(tel)}</a>)로 연락하시면 개인정보 수집·이용 및 제3자 제공 동의를 철회하거나 가입권유 목적의 연락 중단을 요청하실 수 있습니다. 요청을 받으면 지체 없이 처리합니다.</p>
+    <h4>7. 이용자의 권리</h4>
+    <ul>
+      <li>개인정보 열람·정정·삭제·처리정지 요구</li>
+      <li>동의 철회 및 연락 중단 요청</li>
+    </ul>
+    <h4>8. 개인정보 보호 책임자</h4>
+    <ul>
+      <li>책임자 : 윤홍근 (프라임에셋 242본부)</li>
+      <li>연락처(고객센터) : ${esc(tel)}</li>
+    </ul>
+    <h4>9. 처리방침의 변경</h4>
+    <p>본 방침은 2026년 12월 6일부터 적용됩니다. 내용이 변경되는 경우 이 페이지를 통해 안내합니다.</p>
+    <div class="note">동의를 거부하실 수 있으나, 거부하는 경우에는 보험상품 소개 및 가입상담 서비스 제공이 제한될 수 있습니다.</div>`;
+}
+
 /* ---------- 무료 상담 신청 ---------- */
 function renderLead(prefill){
   $('#leadTitle').textContent = '무료 상담 신청';
@@ -1299,12 +1425,7 @@ function renderLead(prefill){
       <div class="field">
         <label for="lMemo">문의 내용 <span class="opt">(선택)</span></label>
         <textarea id="lMemo" style="min-height:86px" placeholder="예: 43세 남성, 암보험 위주로 비교하고 싶습니다.">${prefill && prefill.memo ? esc(prefill.memo) : ''}</textarea>
-      </div>
-      <div class="consent">
-        <label class="chk"><input type="checkbox" id="lAgree" /> <span>개인정보 수집·이용에 동의합니다. <b>(필수)</b></span></label>
-        <div class="txt">수집 항목: 이름, 연락처, 관심 분야 · 목적: 보험 상담 및 설계안 안내 · 보유 기간: 상담 종료 후 3개월 · 동의를 거부하실 수 있으나 이 경우 상담이 제한됩니다.</div>
-        <div class="err" style="padding-left:24px">개인정보 수집·이용에 동의해 주세요.</div>
-      </div>
+      </div>${consentHTML('l')}
     </form>`;
   $('#leadSubmit').onclick = () => submitLeadForm();
 }
@@ -1316,22 +1437,30 @@ function setBad(el, bad){
 function phoneOK(v){ return /^0\d{1,2}[-.\s]?\d{3,4}[-.\s]?\d{4}$/.test(v.replace(/\s/g,'')); }
 
 async function submitLeadForm(){
-  const name = $('#lName'), phone = $('#lPhone'), cat = $('#lCat'), memo = $('#lMemo'), agree = $('#lAgree');
+  const name = $('#lName'), phone = $('#lPhone'), cat = $('#lCat'), memo = $('#lMemo'),
+        agree = $('#lAgree'), agree3 = $('#lAgree3');
   let ok = true;
   const nv = name.value.trim();
   setBad(name, nv.length < 1); if (nv.length < 1) ok = false;
   setBad(phone, !phoneOK(phone.value)); if (!phoneOK(phone.value)) ok = false;
   setBad(cat, !cat.value); if (!cat.value) ok = false;
-  const cons = agree.closest('.consent');
-  cons.classList.toggle('bad', !agree.checked);
-  if (!agree.checked) ok = false;
-  if (!ok) { toast('입력하지 않았거나 잘못된 항목이 있어요.'); return; }
+  const fieldsOk = ok;
+  const consentMissing = !agree.checked || !agree3.checked;
+  if (consentMissing) ok = false;
+  [agree, agree3].forEach(a => { const c = a.closest('.consent'); if (c) c.classList.toggle('bad', !a.checked); });
+  if (!ok) {
+    const bad = $('#leadForm .bad');
+    if (bad) bad.scrollIntoView({behavior:'smooth', block:'center'});
+    toast(fieldsOk && consentMissing ? '개인정보 수집·이용과 제3자 제공 동의가 모두 필요해요.' : '입력하지 않았거나 잘못된 항목이 있어요.');
+    return;
+  }
 
   const btn = $('#leadSubmit');
   btn.disabled = true; btn.textContent = '접수 중…';
   const receipt = await saveRecord({
     type:'무료상담', name:nv, phone:phone.value.trim(), category:cat.value,
-    title:'', memo:memo.value.trim(), source:'free-consult'
+    title:'', memo:memo.value.trim(), source:'free-consult',
+    consent:'수집·이용 동의, 제3자 제공 동의', consentAt:new Date().toISOString()
   });
 
   const tel = window.SITE && window.SITE.tel;
@@ -1393,17 +1522,22 @@ function resetWrite(){
 
 async function submitWrite(){
   const cat = $('#wCat'), nick = $('#wNick'), anon = $('#wAnon'), phone = $('#wPhone'),
-        title = $('#wTitle'), body = $('#wBody'), agree = $('#wAgree');
+        title = $('#wTitle'), body = $('#wBody'), agree = $('#wAgree'), agree3 = $('#wAgree3');
   let ok = true;
   setBad(cat, !cat.value); if(!cat.value) ok = false;
   setBad(phone, !phoneOK(phone.value)); if(!phoneOK(phone.value)) ok = false;
   setBad(title, title.value.trim().length < 2); if(title.value.trim().length<2) ok = false;
   setBad(body, body.value.trim().length < 10); if(body.value.trim().length<10) ok = false;
-  const cons = agree.closest('.consent');
-  cons.classList.toggle('bad', !agree.checked);
-  if(!agree.checked) ok = false;
-  if(!ok){ toast('입력하지 않았거나 잘못된 항목이 있어요.'); return; }
-
+  const fieldsOk = ok;
+  const consentMissing = !agree.checked || !agree3.checked;
+  if(consentMissing) ok = false;
+  [agree, agree3].forEach(a => { const c = a.closest('.consent'); if (c) c.classList.toggle('bad', !a.checked); });
+  if(!ok){
+    const bad = $('#writeForm .bad');
+    if (bad) bad.scrollIntoView({behavior:'smooth', block:'center'});
+    toast(fieldsOk && consentMissing ? '개인정보 수집·이용과 제3자 제공 동의가 모두 필요해요.' : '입력하지 않았거나 잘못된 항목이 있어요.');
+    return;
+  }
   const btn = $('#writeSubmit');
   btn.disabled = true; btn.textContent = '등록 중…';
 
@@ -1421,7 +1555,8 @@ async function submitWrite(){
 
   const receipt = await saveRecord({
     type:'상담글', name: post.author, phone: phone.value.trim(),
-    category: cat.value, title: post.title, memo: post.body, source:'board-write'
+    category: cat.value, title: post.title, memo: post.body, source:'board-write',
+    consent:'수집·이용 동의, 제3자 제공 동의', consentAt:new Date().toISOString()
   });
 
   /* DB(Apps Script)가 연결돼 있으면 시트에 저장되므로, 내 브라우저 목록에는 중복으로 넣지 않습니다. */
@@ -1447,6 +1582,7 @@ async function submitWrite(){
 document.addEventListener('click', e => {
   if (e.target.classList && e.target.classList.contains('overlay')) { closeModal(); return; }
   if (e.target.closest('[data-close]')) { closeModal(); return; }
+  if (e.target.closest('[data-privacy]')) { e.preventDefault(); renderPrivacy(); openModal('m-privacy'); return; }
 
   const o = e.target.closest('[data-open]');
   if (o){
@@ -1474,7 +1610,7 @@ document.addEventListener('click', e => {
   }
 
   const pg = e.target.closest('[data-page]');
-  if (pg && !pg.disabled){
+  if (pg && !pg.disabled && /^\d+$/.test(pg.dataset.page || '')){
     state.page = +pg.dataset.page; renderRows();
     $('#board').scrollIntoView({behavior:'smooth', block:'start'});
     return;
@@ -1493,6 +1629,8 @@ $('#q').addEventListener('input', e => {
 $('#q').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); renderRows(); } });
 $('#qClear').addEventListener('click', () => { $('#q').value=''; state.q=''; $('#qClear').classList.remove('show'); renderRows(); $('#q').focus(); });
 $('#writeSubmit').addEventListener('click', submitWrite);
+$('#privCta').addEventListener('click', () => { closeModal(); setTimeout(() => { renderLead({}); openModal('m-lead'); }, 60); });
+renderWriteConsent();
 $('#postCta').addEventListener('click', () => {
   const no = $('#postCta').dataset.ctaPost;
   const p = allPosts().find(x => String(x.no) === String(no)); if(!p) return;
