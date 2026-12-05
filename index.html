@@ -424,6 +424,28 @@
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   }
+  /* ---------- 가입후기 ---------- */
+  .rev{margin:4px auto 40px}
+  .rev-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:13px}
+  .rev-head h2{font-size:19px;font-weight:800;letter-spacing:-.035em}
+  .rev-head p{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .rev-ctrl{display:flex;align-items:center;gap:6px;flex:none}
+  .rev-ctrl button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line-strong);background:#fff;color:var(--sub);display:grid;place-items:center;font-size:14px;transition:.15s;line-height:1}
+  .rev-ctrl button:hover:not(:disabled){border-color:var(--brand-line);color:var(--brand-dark);background:#F7F9FF}
+  .rev-ctrl button:disabled{opacity:.35;cursor:default}
+  .rev-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 0 4px}
+  .rev-track::-webkit-scrollbar{display:none}
+  .rev-card{flex:0 0 calc((100% - 24px)/3);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:9px;min-height:176px}
+  .rev-stars{font-size:14px;letter-spacing:3px;line-height:1;color:var(--gold)}
+  .rev-stars i{color:#DDE3EC;font-style:normal}
+  .rev-who{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--sub)}
+  .rev-who .nm{color:var(--ink);font-weight:800}
+  .rev-who .sep{width:3px;height:3px;border-radius:50%;background:var(--line-strong);flex:none}
+  .rev-txt{font-size:13px;color:var(--sub);line-height:1.75;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+  .rev-date{margin-top:auto;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .rev-empty{padding:34px 20px;text-align:center;color:var(--muted);font-size:13px;background:var(--card);border:1px dashed var(--line-strong);border-radius:16px}
+  @media (max-width:1000px){ .rev-card{flex-basis:calc((100% - 12px)/2)} }
+  @media (max-width:720px){ .rev-head h2{font-size:16px} .rev-head p{font-size:11.5px} .rev-card{flex-basis:88%;min-height:160px} .rev-ctrl button{width:30px;height:30px} }
   [hidden]{display:none !important}
   .st{display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px;white-space:nowrap;letter-spacing:-.02em}
   .st.done{background:var(--accent-soft);color:#0A8C7A}
@@ -608,6 +630,23 @@
       </div>
     </div>
   </section>
+
+  <!-- ============ REVIEWS (가입후기 · 시트 연동) ============ -->
+  <section class="wrap rev" id="reviews">
+    <div class="rev-head">
+      <div>
+        <h2 id="revTitle">먼저 상담·가입한 고객들의 생생한 후기</h2>
+        <p id="revSub">실제 상담을 받고 가입한 고객이 남긴 후기입니다.</p>
+      </div>
+      <div class="rev-ctrl" hidden>
+        <button id="revPrev" type="button" aria-label="이전 후기">‹</button>
+        <button id="revPlay" type="button" aria-label="자동 넘김 정지">❚❚</button>
+        <button id="revNext" type="button" aria-label="다음 후기">›</button>
+      </div>
+    </div>
+    <div class="rev-track" id="revTrack"></div>
+    <div class="rev-empty" id="revEmpty" hidden>등록된 가입 후기가 아직 없습니다.</div>
+  </section>
 </main>
 
 <!-- ============ FOOTER ============ -->
@@ -777,7 +816,8 @@ const SHEET = {
     settings:    1974543728,   // 설정
     notices:     998315198,    // 공지_추천
     board:       284871447,    // 상담게시판
-    consultants: 881179188     // 컨설턴트
+    consultants: 881179188,    // 컨설턴트
+    reviews:     1026439681    // 가입후기
   }
 };
 
@@ -892,7 +932,7 @@ function richText(text){
 
 /* ---------- 상태 ---------- */
 const state = {
-  settings:{}, notices:[], posts:[], consultants:[],
+  settings:{}, notices:[], posts:[], consultants:[], reviews:[],
   mine: store.get(KEYS.mine, []),
   cat:'전체', q:'', page:1, per:10,
   loaded:false, failed:false
@@ -1071,6 +1111,81 @@ function renderStats(){
   box.innerHTML = items.join('');
   box.hidden = !items.length;
   $('#introWrap').hidden = $('#iline').hidden && !items.length;
+}
+
+/* ---------- 가입후기 ---------- */
+let revTimer = null, revPlaying = true;
+function starsHtml(n){
+  let out = '';
+  for (let i = 1; i <= 5; i++) out += i <= n ? '★' : '<i>★</i>';
+  return out;
+}
+function revCardStep(){
+  const track = $('#revTrack');
+  const card = track && track.querySelector('.rev-card');
+  if (!card) return 0;
+  const gap = parseFloat(getComputedStyle(track).columnGap) || 12;
+  return card.getBoundingClientRect().width + gap;
+}
+function revSync(){
+  const track = $('#revTrack'), ctrl = $('.rev-ctrl');
+  if (!track) return;
+  const can = track.scrollWidth - track.clientWidth > 4;
+  ctrl.hidden = !state.reviews.length;
+  ['#revPrev','#revNext','#revPlay'].forEach(sel => { const b = $(sel); if (b) b.disabled = !can; });
+}
+function revStep(dir){
+  const track = $('#revTrack');
+  const w = revCardStep();
+  if (!w) return;
+  const max = track.scrollWidth - track.clientWidth;
+  let next = track.scrollLeft + dir * w;
+  if (next > max + 2) next = 0;
+  if (next < -2) next = max;
+  track.scrollTo({ left: Math.max(0, Math.min(next, max)), behavior: 'smooth' });
+}
+function revStop(){ if (revTimer){ clearInterval(revTimer); revTimer = null; } }
+function revStart(){
+  revStop();
+  if (!state.reviews.length || !revPlaying) return;
+  revTimer = setInterval(() => revStep(1), 5000);
+}
+function revPlayUI(){
+  const b = $('#revPlay');
+  if (!b) return;
+  b.textContent = revPlaying ? '❚❚' : '▶';
+  b.setAttribute('aria-label', revPlaying ? '자동 넘김 정지' : '자동 넘김 시작');
+}
+function revTogglePlay(){
+  revPlaying = !revPlaying;
+  revPlayUI();
+  if (revPlaying) revStart(); else revStop();
+}
+function renderReviews(){
+  const list = state.reviews;
+  const title = ((state.settings['후기_제목'] || '') + '').trim() || '먼저 상담·가입한 고객들의 생생한 후기';
+  const subIn = ((state.settings['후기_부제'] || '') + '').trim();
+  $('#revTitle').textContent = title;
+  const sub = $('#revSub');
+  sub.textContent = subIn || '실제 상담을 받고 가입한 고객이 남긴 후기입니다.';
+  sub.hidden = !list.length && !subIn;
+
+  $('#revTrack').innerHTML = list.map(r => `
+    <article class="rev-card">
+      <div class="rev-stars" aria-label="별점 ${r.stars}점">${starsHtml(r.stars)}</div>
+      <div class="rev-who">
+        <span class="nm">${esc(r.name || '고객')}</span>
+        ${(r.age || r.sex) ? `<span class="sep"></span><span>${esc([r.age, r.sex].filter(Boolean).join(' '))}</span>` : ''}
+      </div>
+      <p class="rev-txt">${esc(r.text)}</p>
+      ${r.date ? `<div class="rev-date">${esc(r.date)}</div>` : ''}
+    </article>`).join('');
+
+  $('#revTrack').hidden = !list.length;
+  $('#revEmpty').hidden = !!list.length;
+  revSync();
+  revPlayUI();
+  if (list.length) revStart(); else revStop();
 }
 
 /* ---------- 모달 ---------- */
@@ -1388,6 +1503,11 @@ $('#burger').addEventListener('click', e => {
 });
 $$('.mnav a').forEach(a => a.addEventListener('click', () => $('#mnav').classList.remove('open')));
 
+$('#revPrev').addEventListener('click', () => { revStop(); if (revPlaying) revStart(); revStep(-1); });
+$('#revNext').addEventListener('click', () => { revStep(1); });
+$('#revPlay').addEventListener('click', revTogglePlay);
+window.addEventListener('resize', revSync);
+
 /* ---------- 시작 ---------- */
 async function boot(){
   renderTabs(); renderRows();          // 로딩 상태 먼저
@@ -1433,6 +1553,21 @@ async function boot(){
       state.consultants = toObjects(r).filter(o => isOn(val(o,['노출여부'])))
         .filter(o => val(o,['이름']))
         .map(o => ({ name: val(o,['이름']), rank: val(o,['직급']), field: val(o,['전문분야']), intro: val(o,['한소개','한줄소개']) }));
+    }),
+    fetchSheet(SHEET.gid.reviews).then(r => {
+      state.reviews = toObjects(r).filter(o => isOn(val(o,['노출여부'])))
+        .filter(o => val(o,['후기내용','내용']))
+        .map(o => {
+          const n = parseInt(String(val(o,['별점'])).replace(/[^0-9]/g,''), 10);
+          return {
+            stars: isNaN(n) ? 5 : Math.max(0, Math.min(5, n)),
+            name: val(o,['작성자','이름']),
+            age: val(o,['연령대','나이']),
+            sex: val(o,['성별']),
+            date: val(o,['작성일','날짜']),
+            text: val(o,['후기내용','내용'])
+          };
+        });
     })
   ];
   const results = await Promise.allSettled(jobs);
@@ -1444,6 +1579,7 @@ async function boot(){
   renderConsultants();
   renderRows();
   renderStats();
+  renderReviews();
 }
 boot();
 </script>
