@@ -1130,25 +1130,30 @@ function revCardStep(){
 function revSync(){
   const track = $('#revTrack'), ctrl = $('.rev-ctrl');
   if (!track) return;
-  const can = track.scrollWidth - track.clientWidth > 4;
+  const max = track.scrollWidth - track.clientWidth;
+  const can = max > 4;
   ctrl.hidden = !state.reviews.length;
-  ['#revPrev','#revNext','#revPlay'].forEach(sel => { const b = $(sel); if (b) b.disabled = !can; });
+  const prev = $('#revPrev'), next = $('#revNext'), play = $('#revPlay');
+  if (prev) prev.disabled = !can || track.scrollLeft <= 2;
+  if (next) next.disabled = !can || track.scrollLeft >= max - 2;
+  if (play) play.disabled = !can;
 }
-function revStep(dir){
+function revStep(dir, wrap){
   const track = $('#revTrack');
   const w = revCardStep();
   if (!w) return;
   const max = track.scrollWidth - track.clientWidth;
   let next = track.scrollLeft + dir * w;
-  if (next > max + 2) next = 0;
-  if (next < -2) next = max;
+  if (next > max + 2) next = wrap ? 0 : max;
+  if (next < -2) next = wrap ? max : 0;
   track.scrollTo({ left: Math.max(0, Math.min(next, max)), behavior: 'smooth' });
+  setTimeout(revSync, 420);
 }
 function revStop(){ if (revTimer){ clearInterval(revTimer); revTimer = null; } }
 function revStart(){
   revStop();
   if (!state.reviews.length || !revPlaying) return;
-  revTimer = setInterval(() => revStep(1), 5000);
+  revTimer = setInterval(() => revStep(1, true), 5000);
 }
 function revPlayUI(){
   const b = $('#revPlay');
@@ -1503,8 +1508,10 @@ $('#burger').addEventListener('click', e => {
 });
 $$('.mnav a').forEach(a => a.addEventListener('click', () => $('#mnav').classList.remove('open')));
 
-$('#revPrev').addEventListener('click', () => { revStop(); if (revPlaying) revStart(); revStep(-1); });
-$('#revNext').addEventListener('click', () => { revStep(1); });
+$('#revPrev').addEventListener('click', () => { revStep(-1, false); });
+$('#revNext').addEventListener('click', () => { revStep(1, false); });
+let revScrollT = null;
+$('#revTrack').addEventListener('scroll', () => { clearTimeout(revScrollT); revScrollT = setTimeout(revSync, 140); });
 $('#revPlay').addEventListener('click', revTogglePlay);
 window.addEventListener('resize', revSync);
 const revBox = $('#reviews');
