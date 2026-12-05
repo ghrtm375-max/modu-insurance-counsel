@@ -814,7 +814,7 @@ function fetchSheet(gid){
     window[cb] = resp => done(resolve, resp);
     s.onerror = () => done(reject, new Error('load-error'));
     s.src = 'https://docs.google.com/spreadsheets/d/' + SHEET.id + '/gviz/tq'
-          + '?headers=1&tqx=' + encodeURIComponent('out:json;responseHandler=' + cb)
+          + '?headers=1&tqx=' + encodeURIComponent('out:json;responseHandler:' + cb)
           + '&gid=' + gid + '&t=' + Date.now();
     document.head.appendChild(s);
   });
