@@ -461,6 +461,30 @@
   .rev-empty{padding:34px 20px;text-align:center;color:var(--muted);font-size:13px;background:var(--card);border:1px dashed var(--line-strong);border-radius:16px}
   @media (max-width:1000px){ .rev-card{flex-basis:calc((100% - 12px)/2)} }
   @media (max-width:720px){ .rev-head h2{font-size:16px} .rev-head p{font-size:11.5px} .rev-card{flex-basis:88%;min-height:160px} .rev-ctrl button{width:30px;height:30px} }
+  /* ---------- 회원가입·로그인 / 비공개 글 ---------- */
+  .nav-user{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--sub);font-weight:600;background:#F4F7FF;border-radius:10px;padding:5px 5px 5px 11px;white-space:nowrap}
+  .nav-user b{color:var(--ink);font-weight:800;letter-spacing:-.02em}
+  .nav-user .mini-btn{font-size:12px;font-weight:700;color:var(--brand-dark);background:#fff;border:1px solid var(--line-strong);border-radius:8px;padding:5px 8px;transition:.15s}
+  .nav-user .mini-btn:hover,.muser .mb button:hover{border-color:var(--brand-line);background:#F7F9FF}
+  .mini-btn.on{background:var(--brand-deep);color:#fff;border-color:var(--brand-deep)}
+  .muser{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 6px;border-bottom:1px solid #F3F5FA;font-size:14px;font-weight:700}
+  .muser b{font-weight:800}
+  .muser .mb{display:flex;gap:6px}
+  .muser .mb button{font-size:12px;font-weight:700;color:var(--brand-dark);background:#F1F4FA;border:1px solid var(--line);border-radius:8px;padding:6px 9px}
+  .authtabs{display:flex;gap:5px;background:#F3F5FA;border-radius:11px;padding:4px;margin-bottom:15px}
+  .authtab{flex:1;padding:9px 10px;border-radius:8px;font-size:13.5px;font-weight:800;color:var(--sub);transition:.15s;letter-spacing:-.02em}
+  .authtab.on{background:#fff;color:var(--brand-dark);box-shadow:var(--shadow-sm)}
+  .authnote{display:flex;gap:8px;align-items:flex-start;font-size:11.8px;line-height:1.65;color:#8A5A0B;background:#FFF8E8;border:1px solid #F3DFBB;border-radius:10px;padding:10px 12px;margin-bottom:15px}
+  .authnote code{background:#fff;border:1px solid #F3DFBB;border-radius:4px;padding:1px 4px;font-size:11px}
+  .field input[type=password]{width:100%;border:1px solid var(--line-strong);border-radius:10px;padding:11px 12px;font-size:13.8px;background:#FBFCFE;transition:.15s;line-height:1.5;letter-spacing:.1em}
+  .field input[type=password]:focus{outline:none;border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px rgba(27,77,245,.1)}
+  .field.bad input[type=password]{border-color:var(--danger);background:#FFF8F8}
+  .priv-box{margin-top:4px;background:#F8FAFF;border:1px dashed var(--line-strong);border-radius:11px;padding:11px 13px;transition:.15s}
+  .priv-box.on{background:#F4F7FF;border-color:var(--brand-line);border-style:solid}
+  .row .ttl .txt.priv{color:#7C889B;font-weight:600}
+  .row:hover .ttl .txt.priv{color:#67748A}
+  .pd-lock.priv{background:#FFF8E8;border-color:#F3DFBB;color:#8A5A0B}
+  @media (max-width:900px){ .nav-user{display:none} }
   [hidden]{display:none !important}
   .st{display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;padding:3px 7px;border-radius:999px;white-space:nowrap;letter-spacing:-.02em}
   .st.done{background:var(--accent-soft);color:#0A8C7A}
@@ -503,8 +527,14 @@
       <a href="#board">상담 게시판</a>
       <a href="#guide">이용 안내</a>
       <a href="#consultants">인증 컨설턴트</a>
+      <a href="#board" id="navAuth" data-open="auth">회원가입 / 로그인</a>
     </nav>
     <div class="nav-actions">
+      <span class="nav-user" id="navUser" hidden>
+        <b id="navUserName">회원</b> 님
+        <button class="mini-btn" id="myPostsBtn" type="button">내 글</button>
+        <button class="mini-btn" id="logoutBtn" type="button">로그아웃</button>
+      </span>
       <button class="btn btn-soft" data-open="write">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         상담 글쓰기
@@ -519,6 +549,14 @@
       <a href="#board" data-mnav>상담 게시판</a>
       <a href="#guide" data-mnav>이용 안내</a>
       <a href="#consultants" data-mnav>인증 컨설턴트</a>
+      <a href="#board" id="mnavAuth" data-mnav data-open="auth">회원가입 / 로그인</a>
+      <div class="muser" id="mnavUser" hidden>
+        <span><b id="mnavUserName">회원</b> 님</span>
+        <span class="mb">
+          <button type="button" id="myPostsBtnM">내 글</button>
+          <button type="button" id="logoutBtnM">로그아웃</button>
+        </span>
+      </div>
       <div class="mbtns">
         <button class="btn btn-ghost" data-open="write" data-mnav>상담 글쓰기</button>
         <button class="btn btn-primary" data-open="lead" data-mnav>무료 상담 신청</button>
@@ -746,6 +784,17 @@
           <textarea id="wBody" placeholder="나이·성별, 현재 가입한 보험, 가족력, 궁금한 점을 적어 주시면 더 정확한 안내가 가능합니다.&#10;주민등록번호·계좌번호 등 민감한 정보는 적지 마세요." required></textarea>
           <div class="err">문의 내용을 10자 이상 입력해 주세요.</div>
         </div>
+        <div class="field priv-field" data-f="priv">
+          <label class="lab">공개 설정</label>
+          <div class="priv-box" id="privBox">
+            <label class="switch"><input type="checkbox" id="wPriv" /> 🔒 비공개 글로 작성 <span class="opt">(작성자·관리자만 열람)</span></label>
+            <div id="wPwWrap" hidden>
+              <input type="password" id="wPw" inputmode="numeric" maxlength="12" placeholder="글 비밀번호 (숫자 4자리 이상)" style="margin-top:9px" />
+              <div class="hint">비공개 글은 목록에 <b>🔒 비공개 상담글입니다.</b>(작성자 이름 마스킹)로 표시되고, 글 비밀번호를 아는 작성자와 관리자(본부장)만 내용을 열람할 수 있습니다.</div>
+              <div class="err">글 비밀번호는 숫자 4자리 이상으로 정해 주세요.</div>
+            </div>
+          </div>
+        </div>
         <div class="consent-group" id="writeConsent"></div>
       </form>
     </div>
@@ -823,6 +872,76 @@
   </div>
 </div>
 
+<!-- 회원가입 / 로그인 -->
+<div class="overlay" id="m-auth" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="sheet narrow">
+    <div class="sheet-head">
+      <div>
+        <h3 id="authTitle">로그인</h3>
+        <div class="sub" id="authSub">가입할 때 쓴 휴대폰번호와 비밀번호를 입력해 주세요.</div>
+      </div>
+      <button class="x" data-close aria-label="닫기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <div class="authtabs" role="tablist" aria-label="회원가입 또는 로그인">
+        <button type="button" class="authtab on" data-authmode="login" role="tab" aria-selected="true">로그인</button>
+        <button type="button" class="authtab" data-authmode="join" role="tab" aria-selected="false">회원가입</button>
+      </div>
+      <div class="authnote" id="authNote" hidden></div>
+      <form class="form" id="authForm" novalidate>
+        <div class="field" data-f="name" id="aNameField" hidden>
+          <label for="aName">이름<span class="req">*</span> <span class="opt">(닉네임도 괜찮아요)</span></label>
+          <input type="text" id="aName" maxlength="20" placeholder="예: 홍길동" autocomplete="name" />
+          <div class="err">이름을 1자 이상 입력해 주세요.</div>
+        </div>
+        <div class="field" data-f="phone">
+          <label for="aPhone">휴대폰번호<span class="req">*</span></label>
+          <input type="tel" id="aPhone" inputmode="tel" maxlength="20" placeholder="010-0000-0000" autocomplete="tel" />
+          <div class="err">휴대폰번호를 정확히 입력해 주세요.</div>
+        </div>
+        <div class="field" data-f="pw">
+          <label for="aPw">비밀번호<span class="req">*</span> <span class="opt">(4자리 이상)</span></label>
+          <input type="password" id="aPw" maxlength="20" placeholder="4자리 이상 입력" autocomplete="current-password" />
+          <div class="err">비밀번호는 4자리 이상 입력해 주세요.</div>
+        </div>
+        <div id="aJoinConsent" hidden></div>
+      </form>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn btn-ghost" data-close>취소</button>
+      <button class="btn btn-primary" id="authSubmit">로그인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 비공개 글 비밀번호 -->
+<div class="overlay" id="m-postpw" role="dialog" aria-modal="true" aria-labelledby="postPwTitle">
+  <div class="sheet narrow">
+    <div class="sheet-head">
+      <div>
+        <div class="pd-meta" id="postPwMeta"></div>
+        <h3 id="postPwTitle">🔒 비공개 상담글</h3>
+        <div class="sub">작성할 때 설정한 글 비밀번호를 입력해 주세요.</div>
+      </div>
+      <button class="x" data-close aria-label="닫기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="sheet-body">
+      <form class="form" id="postPwForm" novalidate>
+        <div class="field" data-f="pw">
+          <label for="postPw">글 비밀번호<span class="req">*</span> <span class="opt">(숫자 4자리 이상)</span></label>
+          <input type="password" id="postPw" inputmode="numeric" maxlength="12" placeholder="비밀번호 입력" />
+          <div class="err">비밀번호가 일치하지 않습니다. 다시 확인해 주세요.</div>
+        </div>
+        <div class="hint">비공개 글은 작성자와 관리자(프라임에셋 242본부 본부장)만 열람할 수 있습니다. 관리자는 상담 처리를 위해서만 비공개 글을 열람합니다.</div>
+      </form>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn btn-ghost" data-close>취소</button>
+      <button class="btn btn-primary" id="postPwSubmit">열람하기</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 
 <script>
@@ -867,7 +986,10 @@ const CATS_W = CATS.slice(1);
 const nf = n => Number(n||0).toLocaleString('ko-KR');
 const catCls = c => { const i = CATS_W.indexOf(c); return i < 0 ? 'c6' : 'c'+i; };
 
-const KEYS = { mine:'modubo_board_posts_v3', leads:'modubo_board_leads_v2' };
+const KEYS = {
+  mine:'modubo_board_posts_v3', leads:'modubo_board_leads_v2',
+  members:'modubo_members_v1', session:'modubo_session_v1', priv:'modubo_private_posts_v1'
+};
 const store = {
   get(k, d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ console.warn('저장 실패', e); } }
@@ -963,9 +1085,11 @@ function richText(text){
 const state = {
   settings:{}, notices:[], posts:[], consultants:[], reviews:[],
   mine: store.get(KEYS.mine, []),
-  cat:'전체', q:'', page:1, per:10,
+  cat:'전체', q:'', page:1, per:10, onlyMine:false,
   loaded:false, failed:false
 };
+/* 로그인 세션 (이 브라우저에만 저장) */
+const auth = { user: store.get(KEYS.session, null), mode:'login', pendingPost:null };
 
 /* ---------- 설정 반영 ---------- */
 function applySettings(){
@@ -1083,9 +1207,16 @@ function allPosts(){
 }
 function filtered(){
   const q = state.q.trim().toLowerCase();
+  const u = auth.user;
   return allPosts().filter(p => {
     if (state.cat !== '전체' && p.cat !== state.cat) return false;
+    if (state.onlyMine){
+      const own = p.mine || (u && (String(p.author) === u.name || String(p.author) === maskName(u.name)));
+      if (!own) return false;
+    }
     if (!q) return true;
+    /* 비공개 글은 제목·본문을 검색 대상에서 제외 (작성자·관리자만 열람) */
+    if (p.priv) return false;
     return ((p.title||'') + ' ' + (p.body||'') + ' ' + (p.author||'')).toLowerCase().includes(q);
   });
 }
@@ -1110,21 +1241,27 @@ function renderRows(){
     $('#pager').innerHTML = '';
     return;
   }
-  $('#rows').innerHTML = page.map(p => `
+  $('#rows').innerHTML = page.map(p => {
+    const pTitle = p.priv ? '🔒 비공개 상담글입니다.' : p.title;
+    const pWho = p.priv
+      ? `<span class="anon">${esc(maskName(p.author))}</span>`
+      : (p.anon ? '<span class="anon">익명</span>' : esc(p.author || '익명'));
+    return `
     <li>
-      <button class="row" data-post="${esc(String(p.no))}" aria-label="${esc(p.title)}">
+      <button class="row" data-post="${esc(String(p.no))}" aria-label="${esc(p.priv ? '비공개 상담글 (비밀번호 필요)' : p.title)}">
         <span class="no">${esc(String(p.no))}</span>
         <span class="badge ${catCls(p.cat)}">${esc(p.cat || '기타')}</span>
         <span class="ttl">
           ${p.mine ? '<span class="fresh" aria-hidden="true"></span>' : ''}
-          <span class="txt">${esc(p.title)}</span>
+          <span class="txt${p.priv ? ' priv' : ''}">${esc(pTitle)}</span>
           ${p.reply ? '<span class="cm">답변</span>' : ''}
         </span>
-        <span class="who">${p.anon ? '<span class="anon">익명</span>' : esc(p.author || '익명')}</span>
+        <span class="who">${pWho}</span>
         <span class="when">${esc(shortWhen(p.when))}</span>
         <span>${p.reply ? '<span class="st done">답변완료</span>' : '<span class="st wait">접수</span>'}</span>
       </button>
-    </li>`).join('');
+    </li>`;
+  }).join('');
 
   $('#pager').innerHTML = totalPages > 1 ? `
     <button data-page="${state.page-1}" ${state.page===1?'disabled':''} aria-label="이전">‹</button>
@@ -1226,7 +1363,7 @@ function renderReviews(){
 
 /* ---------- 모달 ---------- */
 let lastFocus = null;
-const OPEN = { write:'m-write', post:'m-post', lead:'m-lead', plan:'m-plan', privacy:'m-privacy' };
+const OPEN = { write:'m-write', post:'m-post', lead:'m-lead', plan:'m-plan', privacy:'m-privacy', auth:'m-auth', postpw:'m-postpw' };
 function openModal(id){
   lastFocus = document.activeElement;
   Object.values(OPEN).forEach(x => $('#'+x).classList.remove('open'));
@@ -1248,10 +1385,45 @@ function toast(msg, ms=3200){
   setTimeout(() => { t.classList.add('out'); setTimeout(()=>t.remove(), 220); }, ms);
 }
 
+/* ---------- 게시판(시트) 행 매핑 ---------- */
+function mapBoard(resp){
+  const rows = toObjects(resp).filter(o => isOn(val(o,['노출여부'])))
+    .filter(o => val(o,['제목']) || val(o,['내용']));
+  return rows.map((o, i) => {
+    const when = val(o,['작성일시','작성일']);
+    const reply = val(o,['답변내용','답변']);
+    const title = val(o,['제목']);
+    const author = val(o,['작성자']);
+    const privFlag = /^y$/i.test(String(val(o,['비공개']) || '').trim()) || /비공개 상담글/.test(title);
+    return {
+      no: val(o,['번호']) || String(rows.length - i),
+      cat: val(o,['분류']) || '기타',
+      title,
+      body: val(o,['내용','문의내용']),
+      author: author || '익명',
+      anon: /익명/.test(author) || !author,
+      priv: privFlag,
+      when,
+      reply,
+      replyBy: val(o,['답변자']),
+      status: val(o,['상태'])
+    };
+  }).sort((a,b) => parseWhen(b.when) - parseWhen(a.when));
+}
+function refreshBoard(){
+  fetchSheet(SHEET.gid.board)
+    .then(r => { state.posts = mapBoard(r); renderRows(); })
+    .catch(() => {});
+}
+
 /* ---------- 글 상세 ---------- */
 function openPost(no){
   const p = allPosts().find(x => String(x.no) === String(no));
   if (!p) return;
+  if (p.priv){ askPostPw(p); return; }
+  showPost(p);
+}
+function showPost(p){
   $('#postMeta').innerHTML = `
     <span><span class="badge ${catCls(p.cat)}">${esc(p.cat || '기타')}</span></span>
     <span class="when">${esc(p.when ? shortWhen(p.when) + ' 등록' : '방금 등록')}${p.status ? ' · ' + esc(p.status) : ''}</span>`;
@@ -1264,6 +1436,10 @@ function openPost(no){
       </span>
     </div>
     <div class="pd-body">${richText(p.body)}</div>
+    ${p.priv ? `<div class="pd-lock priv">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      🔒 비공개 상담글로 접수된 글입니다. 관리자(프라임에셋 242본부 본부장)는 상담 처리를 위해서만 이 글을 열람합니다.
+    </div>` : ''}
     <div class="pd-lock">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
       작성자의 연락처는 비공개로 접수되었습니다. 담당자만 확인합니다.
@@ -1428,6 +1604,7 @@ function renderLead(prefill){
       </div>${consentHTML('l')}
     </form>`;
   $('#leadSubmit').onclick = () => submitLeadForm();
+  prefillForms();
 }
 
 function setBad(el, bad){
@@ -1491,19 +1668,320 @@ async function saveRecord(payload){
   const d = new Date();
   const ymd = `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
   const receipt = `DB-${ymd}-${String(Math.floor(Math.random()*9000)+1000)}`;
-  const rec = { receipt, at:d.toISOString(), ...payload };
+  const at = d.toISOString();
+  const stored = { ...payload }; delete stored.password;   /* 글 비밀번호는 브라우저 기록에 남기지 않습니다 */
+  const rec = { receipt, at, ...stored };
   const arr = store.get(KEYS.leads, []);
   arr.unshift(rec); store.set(KEYS.leads, arr.slice(0,300));
 
   const url = endpointFor(payload.type);
   if (url){
     try{
-      await fetch(url, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(rec) });
+      await fetch(url, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({ receipt, at, ...payload }) });
     }catch(err){ console.warn('[DB] 전송 실패 — 브라우저에 보관했습니다.', err); }
   } else {
     console.info('[DB] DB_CONFIG.endpoint 가 비어 있어 브라우저에만 보관했습니다.', rec);
   }
   return receipt;
+}
+
+/* =====================================================================
+   간단 회원가입·로그인 / 비공개 글
+   - DB_CONFIG.endpoint(/exec)가 있으면 Apps Script로 가입·로그인·비공개글 열람을 요청합니다.
+   - 비어 있으면 이 브라우저(localStorage)에만 임시 저장하고, 화면에 그 사실을 분명히 알립니다.
+   ===================================================================== */
+const hasEndpoint = () => !!(DB_CONFIG.endpoint || DB_CONFIG.postsEndpoint || DB_CONFIG.leadsEndpoint);
+const phoneDigits = v => String(v || '').replace(/[^0-9]/g, '');
+
+function maskName(s){
+  const v = String(s || '').trim();
+  if (!v || /^익명/.test(v)) return '익명';
+  if (v.indexOf('*') >= 0 || v.indexOf('○') >= 0) return v;
+  return v[0] + '○'.repeat(Math.min(Math.max(v.length - 1, 1), 3));
+}
+
+async function sha256Hex(str){
+  const text = String(str);
+  try{
+    if (window.crypto && crypto.subtle && window.isSecureContext){
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+  }catch(e){ console.warn('[auth] 해시 생성 실패', e); }
+  let h = 0;
+  for (const ch of text) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return 'fallback-' + h.toString(16);
+}
+
+/* Apps Script doGet(action=…)을 JSONP로 호출 — CORS 없이 결과를 읽습니다. */
+let apiSeq = 0;
+function apiGet(action, params){
+  const base = DB_CONFIG.endpoint || DB_CONFIG.postsEndpoint || DB_CONFIG.leadsEndpoint;
+  return new Promise((resolve, reject) => {
+    if (!base) return reject(new Error('no-endpoint'));
+    const cb = '__moduApi_' + Date.now() + '_' + (++apiSeq);
+    const s = document.createElement('script');
+    let done = false;
+    const finish = (ok, val) => {
+      if (done) return; done = true;
+      clearTimeout(timer);
+      try{ delete window[cb]; }catch(e){ window[cb] = undefined; }
+      s.remove();
+      ok ? resolve(val) : reject(val);
+    };
+    const timer = setTimeout(() => finish(false, new Error('timeout')), 15000);
+    window[cb] = data => finish(true, data);
+    s.onerror = () => finish(false, new Error('load-error'));
+    const qs = new URLSearchParams(Object.assign({ action: action, callback: cb }, params || {}));
+    s.src = base + (base.indexOf('?') >= 0 ? '&' : '?') + qs.toString();
+    document.head.appendChild(s);
+  });
+}
+
+function setSession(user){
+  auth.user = { name: String(user.name || '').trim() || '회원', phone: String(user.phone || '').trim() };
+  store.set(KEYS.session, auth.user);
+  renderAuthState();
+  prefillForms();
+}
+function clearSession(){
+  auth.user = null;
+  store.set(KEYS.session, null);
+  state.onlyMine = false;
+  renderAuthState();
+  renderRows();
+  toast('로그아웃되었습니다.');
+}
+function renderAuthState(){
+  const u = auth.user;
+  const navAuth = $('#navAuth'), navUser = $('#navUser');
+  if (navAuth) navAuth.hidden = !!u;
+  if (navUser){
+    navUser.hidden = !u;
+    if (u) $('#navUserName').textContent = u.name + ' 님';
+  }
+  const mAuth = $('#mnavAuth'), mUser = $('#mnavUser');
+  if (mAuth) mAuth.hidden = !!u;
+  if (mUser){
+    mUser.hidden = !u;
+    if (u) $('#mnavUserName').textContent = u.name + ' 님';
+  }
+  $$('#myPostsBtn, #myPostsBtnM').forEach(b => b.classList.toggle('on', !!state.onlyMine));
+}
+
+function authConsentHTML(){
+  const tel = consentTel();
+  return `
+    <div class="consent" id="aConsent">
+      <div class="chead">개인정보 수집 및 이용 동의<span class="rdot"></span></div>
+      <div class="doc" tabindex="0" role="region" aria-label="회원가입 개인정보 수집 및 이용 동의 전문">
+        <p>${esc(OPERATOR)}은 「개인정보 보호법」에 따라 회원가입을 위해 아래와 같이 개인정보를 수집·이용합니다.</p>
+        <ul>
+          <li><b>수집·이용 목적</b> : 회원 식별, 상담 게시판 글 작성·열람(비공개 글 포함)</li>
+          <li><b>수집 항목</b> : 이름(또는 닉네임), 휴대폰번호, 비밀번호</li>
+          <li><b>보유·이용 기간</b> : 회원 탈퇴 시까지(단, 목적 달성 시 즉시 파기)</li>
+          <li><b>비밀번호</b> : 복호화할 수 없는 해시(SHA-256)로만 저장합니다.</li>
+        </ul>
+        <p class="notes">※ 동의를 거부하실 수 있으나, 거부하는 경우 회원가입과 비공개 글 작성이 제한됩니다.<br>※ 동의 후에도 고객센터(${esc(tel)})로 철회를 요청하실 수 있습니다.</p>
+      </div>
+      <label class="chk"><input type="checkbox" id="aAgree" /> <span>개인정보 수집 및 이용에 동의합니다. <b>(필수)</b></span></label>
+      <div class="err">개인정보 수집 및 이용에 동의해 주세요.</div>
+    </div>`;
+}
+
+function renderAuth(mode){
+  auth.mode = mode === 'join' ? 'join' : 'login';
+  const join = auth.mode === 'join';
+  $$('.authtab').forEach(b => {
+    const on = b.dataset.authmode === auth.mode;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', String(on));
+  });
+  $('#authTitle').textContent = join ? '간단 회원가입' : '로그인';
+  $('#authSub').textContent = join
+    ? '이름(닉네임)과 휴대폰번호만 있으면 30초면 끝납니다.'
+    : '가입할 때 쓴 휴대폰번호와 비밀번호를 입력해 주세요.';
+  $('#aNameField').hidden = !join;
+  $('#aJoinConsent').hidden = !join;
+  if (join && !$('#aJoinConsent').innerHTML) $('#aJoinConsent').innerHTML = authConsentHTML();
+  $('#authSubmit').textContent = join ? '가입하고 시작하기' : '로그인';
+  const note = $('#authNote');
+  if (!hasEndpoint()){
+    note.innerHTML = '<span>ℹ️</span><span><b>현재 웹앱(/exec) 연결 전이라 이 브라우저에만 임시 저장됩니다.</b> 실제 회원 DB·비공개 글 저장은 Apps Script 배포 후 <code>DB_CONFIG.endpoint</code>에 /exec 주소를 넣으면 켜집니다.</span>';
+    note.hidden = false;
+  } else {
+    note.innerHTML = '';
+    note.hidden = true;
+  }
+  $$('#authForm .field, #authForm .consent').forEach(x => x.classList.remove('bad'));
+  $('#aPw').value = '';
+}
+
+function openAuth(mode){
+  if (auth.user){ toast(auth.user.name + ' 님으로 로그인되어 있습니다.'); return; }
+  renderAuth(mode === 'join' ? 'join' : 'login');
+  openModal('m-auth');
+  setTimeout(() => { const f = $('#aPhone'); if (f) f.focus({preventScroll:true}); }, 90);
+}
+
+const AUTH_ERR = {
+  'already'    : '이미 가입된 번호입니다. 로그인 탭에서 로그인해 주세요.',
+  'nouser'     : '가입된 회원이 없습니다. 회원가입 탭에서 먼저 가입해 주세요.',
+  'wrongpw'    : '비밀번호가 일치하지 않습니다.',
+  'notfound'   : '해당 글을 찾지 못했습니다.',
+  'no-endpoint': '웹앱(/exec) 연결 전입니다. 이 브라우저에만 임시 저장됩니다.',
+  'timeout'    : '웹앱(/exec) 응답이 없습니다. 잠시 후 다시 시도해 주세요.',
+  'load-error' : '웹앱(/exec) 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.'
+};
+
+async function submitAuth(){
+  const mode = auth.mode;
+  const nameEl = $('#aName'), phoneEl = $('#aPhone'), pwEl = $('#aPw'), agree = $('#aAgree');
+  const name = nameEl.value.trim(), phone = phoneEl.value.trim(), pw = pwEl.value;
+  let ok = true;
+  if (mode === 'join'){ setBad(nameEl, name.length < 1); if (name.length < 1) ok = false; }
+  setBad(phoneEl, !phoneOK(phone)); if (!phoneOK(phone)) ok = false;
+  setBad(pwEl, pw.length < 4); if (pw.length < 4) ok = false;
+  let consentMissing = false;
+  if (mode === 'join'){
+    consentMissing = !(agree && agree.checked);
+    if (consentMissing) ok = false;
+    const c = agree && agree.closest('.consent');
+    if (c) c.classList.toggle('bad', consentMissing);
+  }
+  if (!ok){
+    const badEl = $('#authForm .bad');
+    if (badEl) badEl.scrollIntoView({behavior:'smooth', block:'center'});
+    toast(consentMissing ? '개인정보 수집 및 이용에 동의해 주세요.' : '입력하지 않았거나 잘못된 항목이 있어요.');
+    return;
+  }
+
+  const btn = $('#authSubmit');
+  btn.disabled = true; btn.textContent = mode === 'join' ? '가입 중…' : '확인 중…';
+  try{
+    let user = null;
+    if (hasEndpoint()){
+      const res = await apiGet(mode === 'join' ? 'register' : 'login', { name: name, phone: phone, pw: pw });
+      if (!res || !res.ok) throw new Error((res && (res.error || res.code)) || 'failed');
+      user = res.user || { name: name, phone: phone };
+    } else {
+      const members = store.get(KEYS.members, []);
+      const key = phoneDigits(phone);
+      const found = members.find(m => m.key === key);
+      if (mode === 'join'){
+        if (found) throw new Error('already');
+        members.push({ key: key, name: name, phone: phone, pwHash: await sha256Hex(pw), at: new Date().toISOString() });
+        store.set(KEYS.members, members);
+        user = { name: name, phone: phone };
+      } else {
+        if (!found) throw new Error('nouser');
+        if (found.pwHash !== await sha256Hex(pw)) throw new Error('wrongpw');
+        user = { name: found.name, phone: found.phone };
+      }
+    }
+    setSession(user);
+    closeModal();
+    toast(mode === 'join'
+      ? `${auth.user.name} 님, 가입 완료! 이제 글쓰기에 이름·연락처가 자동으로 채워집니다.`
+      : `${auth.user.name} 님, 반갑습니다.`, 4200);
+  }catch(err){
+    const m = String((err && err.message) || 'failed');
+    const key = Object.keys(AUTH_ERR).find(k => m.indexOf(k) >= 0 || m.indexOf(AUTH_ERR[k]) >= 0);
+    if (key === 'wrongpw' || key === 'nouser') setBad(pwEl, true);
+    if (key === 'already') setBad(phoneEl, true);
+    toast(key ? AUTH_ERR[key] : (m !== 'failed' ? m : '처리하지 못했습니다. 다시 시도해 주세요.'), 4600);
+  }finally{
+    btn.disabled = false;
+    btn.textContent = auth.mode === 'join' ? '가입하고 시작하기' : '로그인';
+  }
+}
+
+function prefillForms(){
+  const u = auth.user;
+  if (!u) return;
+  if ($('#lName') && !$('#lName').value.trim()) $('#lName').value = u.name;
+  if ($('#lPhone') && !$('#lPhone').value.trim()) $('#lPhone').value = u.phone;
+}
+
+function openWrite(){
+  const u = auth.user;
+  if (u){
+    $('#wAnon').checked = false;
+    $('#wNick').disabled = false;
+    if (!$('#wNick').value.trim()) $('#wNick').value = u.name;
+    if (!$('#wPhone').value.trim()) $('#wPhone').value = u.phone;
+  }
+  openModal('m-write');
+}
+
+function toggleMine(){
+  if (!auth.user){
+    toast('로그인하면 내가 쓴 글만 모아 볼 수 있어요.');
+    renderAuth('login');
+    openModal('m-auth');
+    return;
+  }
+  state.onlyMine = !state.onlyMine;
+  state.page = 1;
+  renderRows();
+  renderAuthState();
+  toast(state.onlyMine ? auth.user.name + ' 님의 글만 보고 있습니다.' : '전체 글로 돌아왔습니다.');
+  if (state.onlyMine) $('#board').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* ---------- 비공개 글 열람 ---------- */
+function askPostPw(p){
+  auth.pendingPost = p;
+  $('#postPw').value = '';
+  const f = $('#postPw').closest('.field'); if (f) f.classList.remove('bad');
+  $('#postPwMeta').innerHTML = `<span><span class="badge ${catCls(p.cat)}">${esc(p.cat || '기타')}</span></span>
+    <span class="when">${esc(p.when ? shortWhen(p.when) + ' 등록' : '')}${p.author ? ' · 작성자 ' + esc(maskName(p.author)) : ''}</span>`;
+  openModal('m-postpw');
+  setTimeout(() => { const el = $('#postPw'); if (el) el.focus({preventScroll:true}); }, 90);
+}
+
+async function submitPostPw(){
+  const p = auth.pendingPost;
+  if (!p) return;
+  const input = $('#postPw');
+  const pw = input.value.trim();
+  if (!/^\d{4,}$/.test(pw)){
+    setBad(input, true);
+    toast('글 비밀번호(숫자 4자리 이상)를 입력해 주세요.');
+    return;
+  }
+  setBad(input, false);
+  const btn = $('#postPwSubmit');
+  btn.disabled = true; btn.textContent = '확인 중…';
+  try{
+    let post = null;
+    if (hasEndpoint()){
+      const res = await apiGet('readPrivatePost', { no: String(p.no), pw: pw });
+      if (!res || !res.ok) throw new Error((res && (res.error || res.code)) || 'wrongpw');
+      post = Object.assign({}, p, res.post || {});
+      if (!post.body && res.post && res.post.memo) post.body = res.post.memo;
+    } else {
+      const privs = store.get(KEYS.priv, []);
+      const rec = privs.find(x => String(x.no) === String(p.no));
+      if (!rec) throw new Error('notfound');
+      if (rec.pwHash !== await sha256Hex(pw)) throw new Error('wrongpw');
+      post = Object.assign({}, p, { title: rec.title || p.title, body: rec.body || '' });
+    }
+    auth.pendingPost = null;
+    input.value = '';
+    showPost(post);
+    toast('비공개 글을 열었습니다. 잠시 후 창을 닫으면 다시 잠깁니다.', 4200);
+  }catch(err){
+    const m = String((err && err.message) || '');
+    const key = Object.keys(AUTH_ERR).find(k => m.indexOf(k) >= 0 || m.indexOf(AUTH_ERR[k]) >= 0);
+    const wrong = (key === 'wrongpw') || (key === 'notfound');
+    setBad(input, wrong);
+    toast(wrong
+      ? (key === 'notfound' ? '이 브라우저에 저장된 비공개 글을 찾지 못했습니다. 시트(/exec) 연동 후 다시 시도해 주세요.' : '비밀번호가 일치하지 않습니다.')
+      : (key ? AUTH_ERR[key] : '비공개 글을 열지 못했습니다. 다시 시도해 주세요.'), 4600);
+  }finally{
+    btn.disabled = false; btn.textContent = '열람하기';
+  }
 }
 
 /* ---------- 상담 글쓰기 ---------- */
@@ -1517,17 +1995,27 @@ $('#wNick').disabled = $('#wAnon').checked;
 function resetWrite(){
   $('#writeForm').reset();
   $('#wAnon').checked = true; $('#wNick').disabled = true;
+  $('#wPriv').checked = false; $('#privBox').classList.remove('on');
+  $('#wPwWrap').hidden = true; $('#wPw').value = '';
   $$('#writeForm .field, #writeForm .consent').forEach(x=>x.classList.remove('bad'));
 }
 
 async function submitWrite(){
   const cat = $('#wCat'), nick = $('#wNick'), anon = $('#wAnon'), phone = $('#wPhone'),
-        title = $('#wTitle'), body = $('#wBody'), agree = $('#wAgree'), agree3 = $('#wAgree3');
+        title = $('#wTitle'), body = $('#wBody'), agree = $('#wAgree'), agree3 = $('#wAgree3'),
+        privEl = $('#wPriv'), pwEl = $('#wPw');
   let ok = true;
   setBad(cat, !cat.value); if(!cat.value) ok = false;
   setBad(phone, !phoneOK(phone.value)); if(!phoneOK(phone.value)) ok = false;
   setBad(title, title.value.trim().length < 2); if(title.value.trim().length<2) ok = false;
   setBad(body, body.value.trim().length < 10); if(body.value.trim().length<10) ok = false;
+  const priv = !!privEl.checked;
+  const pw = priv ? pwEl.value.trim() : '';
+  if (priv){
+    const pwOk = /^\d{4,}$/.test(pw);
+    setBad(pwEl, !pwOk);
+    if (!pwOk) ok = false;
+  } else { setBad(pwEl, false); }
   const fieldsOk = ok;
   const consentMissing = !agree.checked || !agree3.checked;
   if(consentMissing) ok = false;
@@ -1550,18 +2038,35 @@ async function submitWrite(){
     title: title.value.trim(),
     author: anon.checked ? '익명' : (nick.value.trim() || '익명'),
     anon: anon.checked,
+    priv: priv,
     when: nowStr, body: body.value.trim(), reply:'', replyBy:'', status:'접수'
   };
 
   const receipt = await saveRecord({
     type:'상담글', name: post.author, phone: phone.value.trim(),
     category: cat.value, title: post.title, memo: post.body, source:'board-write',
+    private: priv ? 'Y' : 'N', password: pw,
+    member: auth.user ? auth.user.phone : '',
     consent:'수집·이용 동의, 제3자 제공 동의', consentAt:new Date().toISOString()
   });
 
+  /* 비공개 글: 원문·비밀번호 해시는 이 브라우저의 비공개 보관소에만 두고, 목록엔 가림 처리해서 올립니다. */
+  if (priv){
+    const privs = store.get(KEYS.priv, []);
+    privs.unshift({
+      no: post.no, cat: post.cat, title: post.title, body: post.body,
+      author: post.author, phone: phone.value.trim(),
+      pwHash: await sha256Hex(pw), when: nowStr
+    });
+    store.set(KEYS.priv, privs.slice(0, 300));
+  }
+  const rowPost = priv
+    ? Object.assign({}, post, { title: '🔒 비공개 상담글입니다.', body: '', author: maskName(post.author) })
+    : post;
+
   /* DB(Apps Script)가 연결돼 있으면 시트에 저장되므로, 내 브라우저 목록에는 중복으로 넣지 않습니다. */
   if (!endpointFor('상담글')){
-    state.mine.unshift(post);
+    state.mine.unshift(rowPost);
     store.set(KEYS.mine, state.mine);
   }
 
@@ -1575,7 +2080,11 @@ async function submitWrite(){
   const row = $(`.row[data-post="${post.no}"]`);
   if (row){ row.closest('li').scrollIntoView({behavior:'smooth', block:'center'}); row.classList.add('flash'); setTimeout(()=>row.classList.remove('flash'), 2600); }
 
-  toast(`게시글이 등록되고 상담 DB에 접수되었습니다 · ${receipt}`, 4200);
+  if (endpointFor('상담글')) setTimeout(refreshBoard, 1800);
+
+  toast(priv
+    ? `비공개 상담글이 등록되었습니다 · ${receipt}`
+    : `게시글이 등록되고 상담 DB에 접수되었습니다 · ${receipt}`, 4200);
 }
 
 /* ---------- 이벤트 ---------- */
@@ -1583,12 +2092,18 @@ document.addEventListener('click', e => {
   if (e.target.classList && e.target.classList.contains('overlay')) { closeModal(); return; }
   if (e.target.closest('[data-close]')) { closeModal(); return; }
   if (e.target.closest('[data-privacy]')) { e.preventDefault(); renderPrivacy(); openModal('m-privacy'); return; }
+  if (e.target.closest('#myPostsBtn') || e.target.closest('#myPostsBtnM')) { e.preventDefault(); toggleMine(); return; }
+  if (e.target.closest('#logoutBtn') || e.target.closest('#logoutBtnM')) { e.preventDefault(); clearSession(); return; }
+  const atm = e.target.closest('[data-authmode]');
+  if (atm) { renderAuth(atm.dataset.authmode); return; }
 
   const o = e.target.closest('[data-open]');
   if (o){
+    if (o.tagName === 'A') e.preventDefault();
     const kind = o.dataset.open;
-    if (kind === 'write'){ openModal('m-write'); }
+    if (kind === 'write'){ openWrite(); }
     if (kind === 'lead'){ renderLead({}); openModal('m-lead'); }
+    if (kind === 'auth'){ openAuth(); }
     return;
   }
   const pp = e.target.closest('[data-plan]');
@@ -1631,6 +2146,18 @@ $('#qClear').addEventListener('click', () => { $('#q').value=''; state.q=''; $('
 $('#writeSubmit').addEventListener('click', submitWrite);
 $('#privCta').addEventListener('click', () => { closeModal(); setTimeout(() => { renderLead({}); openModal('m-lead'); }, 60); });
 renderWriteConsent();
+renderAuthState();
+$('#authSubmit').addEventListener('click', submitAuth);
+$('#postPwSubmit').addEventListener('click', submitPostPw);
+$('#aPw').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); submitAuth(); } });
+$('#postPw').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); submitPostPw(); } });
+$('#wPriv').addEventListener('change', e => {
+  const on = !!e.target.checked;
+  $('#wPwWrap').hidden = !on;
+  $('#privBox').classList.toggle('on', on);
+  const f = $('#wPw').closest('.field'); if (f) f.classList.remove('bad');
+  if (on) setTimeout(() => $('#wPw').focus({preventScroll:true}), 60);
+});
 /* 동의 체크 시 빨간 오류 표시 즉시 해제 */
 ['#leadBody', '#writeForm'].forEach(sel => {
   const box = $(sel);
@@ -1690,26 +2217,7 @@ async function boot(){
           };
         });
     }),
-    fetchSheet(SHEET.gid.board).then(r => {
-      const rows = toObjects(r).filter(o => isOn(val(o,['노출여부'])))
-        .filter(o => val(o,['제목']) || val(o,['내용']));
-      state.posts = rows.map((o, i) => {
-        const when = val(o,['작성일시','작성일']);
-        const reply = val(o,['답변내용','답변']);
-        return {
-          no: val(o,['번호']) || String(rows.length - i),
-          cat: val(o,['분류']) || '기타',
-          title: val(o,['제목']),
-          body: val(o,['내용','문의내용']),
-          author: val(o,['작성자']) || '익명',
-          anon: /익명/.test(val(o,['작성자'])) || !val(o,['작성자']),
-          when,
-          reply,
-          replyBy: val(o,['답변자']),
-          status: val(o,['상태'])
-        };
-      }).sort((a,b) => parseWhen(b.when) - parseWhen(a.when));
-    }),
+    fetchSheet(SHEET.gid.board).then(r => { state.posts = mapBoard(r); }),
     fetchSheet(SHEET.gid.consultants).then(r => {
       state.consultants = toObjects(r).filter(o => isOn(val(o,['노출여부'])))
         .filter(o => val(o,['이름']))
