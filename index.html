@@ -535,7 +535,7 @@
       <a href="#plans" id="navPlans" hidden>추천 설계안</a>
       <a href="#board">상담 게시판</a>
       <a href="#guide">이용 안내</a>
-      <a href="#consultants">인증 컨설턴트</a>
+      <a href="#consultants" id="navConsultants" hidden>인증 컨설턴트</a>
       <a href="#board" id="navAuth" data-open="auth">회원가입 / 로그인</a>
     </nav>
     <div class="nav-actions">
@@ -557,7 +557,7 @@
       <a href="#plans" data-mnav id="mnavPlans" hidden>추천 설계안</a>
       <a href="#board" data-mnav>상담 게시판</a>
       <a href="#guide" data-mnav>이용 안내</a>
-      <a href="#consultants" data-mnav>인증 컨설턴트</a>
+      <a href="#consultants" data-mnav id="mnavConsultants" hidden>인증 컨설턴트</a>
       <a href="#board" id="mnavAuth" data-mnav data-open="auth">회원가입 / 로그인</a>
       <div class="muser" id="mnavUser" hidden>
         <span><b id="mnavUserName">회원</b> 님</span>
@@ -653,7 +653,7 @@
         </div>
       </div>
 
-      <div class="card" id="consultants">
+      <div class="card" id="consultants" hidden>
         <h3>인증 컨설턴트</h3>
         <div class="docs" id="docs"></div>
       </div>
@@ -1190,10 +1190,15 @@ function renderPinned(){
 const AV_COLORS = ['#1B4DF5','#0FBFA6','#6B37C9','#C2700E','#0A8C7A','#C02D63'];
 function renderConsultants(){
   const list = state.consultants;
+  const card = $('#consultants');
   if (!list.length){
-    $('#docs').innerHTML = '<div class="empty sm">등록된 컨설턴트가 없습니다.</div>';
+    if (card) card.hidden = true;
+    $('#navConsultants').hidden = true; $('#mnavConsultants').hidden = true;
+    $('#docs').innerHTML = '';
     return;
   }
+  if (card) card.hidden = false;
+  $('#navConsultants').hidden = false; $('#mnavConsultants').hidden = false;
   $('#docs').innerHTML = list.map((d, i) => `
     <div class="doc">
       <span class="av" style="background:${AV_COLORS[i % AV_COLORS.length]}">${esc((d.name || '?').slice(0,1))}</span>
